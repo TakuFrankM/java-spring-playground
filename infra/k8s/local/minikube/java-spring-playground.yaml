@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-spring-playground-deployment
+  labels:
+    app: java-spring-playground
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: java-spring-playground
+  template:
+    metadata:
+      labels:
+        app: java-spring-playground
+    spec:
+      containers:
+        - name: java-spring-playground
+          image: takufrankm/java-spring-playground:0.0.2-SNAPSHOT
+          ports:
+            - containerPort: 8080
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: java-spring-playground-service
+spec:
+  selector:
+    app: java-spring-playground
+#  type: LoadBalancer
+  type: NodePort
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+      nodePort: 30000

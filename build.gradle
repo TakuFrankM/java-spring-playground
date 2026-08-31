@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'org.example'
-version = '0.0.1-SNAPSHOT'
+version = '0.0.2-SNAPSHOT' // note: update when we change architecture and/or base image
 description = 'java-spring-playground'
 
 java {
@@ -49,10 +49,30 @@ tasks.named('test') {
 }
 
 jib {
-    to {
-        image = 'takufrankm/java-spring-playground:0.0.1-SNAPSHOT'
+
+    from {
+        image = 'eclipse-temurin:25-jre-noble'
+        platforms {
+            platform {
+                architecture = 'arm64'
+                os = 'linux'
+            }
+            platform {
+                architecture = 'amd64'
+                os = 'linux'
+            }
+        }
     }
+
+    to {
+        image = 'takufrankm/java-spring-playground'
+        // Setup auth and other metadata when ready to switch to GCloud Artifactory Registry or any repository
+        // that requires authentication
+        tags = ['latest', "${project.version}"]
+    }
+
     container {
         ports = ['8080']
+        creationTime = 'USE_CURRENT_TIMESTAMP'
     }
 }
